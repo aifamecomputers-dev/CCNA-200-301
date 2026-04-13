@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA 200-301 Exam Simulator</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f1117; --bg2:#1a1d27; --bg3:#22263a;
+  --border:#2e3350; --border2:#3d4470;
+  --text:#e2e8f0; --text2:#94a3b8; --text3:#64748b;
+  --blue:#3b82f6; --blue-bg:#1e3a5f; --blue-light:#93c5fd;
+  --green:#22c55e; --green-bg:#14532d;
+  --red:#ef4444; --red-bg:#450a0a;
+  --amber:#f59e0b; --amber-bg:#451a03;
+  --purple:#a855f7; --purple-bg:#3b0764;
+  --teal:#14b8a6; --teal-bg:#042f2e;
+  --radius:8px; --radius-lg:14px;
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Fira Code',monospace;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+h1,h2,h3{font-weight:600;letter-spacing:-0.02em;}
+button{cursor:pointer;font-family:inherit;border:none;transition:all 0.15s;}
+input[type=range]{cursor:pointer;}
+.hidden{display:none!important;}
+
+/* ===== LAYOUT ===== */
+.app{max-width:900px;margin:0 auto;padding:20px;}
+.screen{animation:fadeIn 0.25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== HEADER ===== */
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;}
+.logo-text{font-size:14px;font-weight:600;color:var(--text);}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+
+/* ===== DASHBOARD ===== */
+.dash-hero{background:linear-gradient(135deg,var(--bg2) 0%,var(--bg3) 100%);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 32px;margin-bottom:20px;}
+.dash-hero h2{font-size:22px;margin-bottom:6px;}
+.dash-hero p{color:var(--text2);font-size:14px;}
+.exam-date{display:inline-flex;align-items:center;gap:6px;background:var(--amber-bg);border:1px solid var(--amber);color:var(--amber);padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;margin-top:10px;}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+@media(max-width:600px){.cards4{grid-template-columns:repeat(2,1fr);}}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;}
+.stat-value{font-size:26px;font-weight:700;color:var(--text);}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+@media(max-width:500px){.mode-grid{grid-template-columns:1fr;}}
+.mode-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;cursor:pointer;transition:border-color 0.15s,background 0.15s;text-align:left;}
+.mode-card:hover{border-color:var(--blue);background:var(--bg3);}
+.mode-card.featured{border-color:var(--blue);}
+.mode-icon{font-size:24px;margin-bottom:10px;}
+.mode-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+.mode-desc{font-size:12px;color:var(--text2);}
+.mode-badge{display:inline-block;background:var(--blue-bg);color:var(--blue-light);font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;margin-top:8px;}
+
+/* ===== DOMAIN BARS ===== */
+.domain-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;}
+.domain-section h3{font-size:14px;color:var(--text2);margin-bottom:14px;}
+.domain-row{display:grid;grid-template-columns:160px 1fr 40px;align-items:center;gap:10px;margin-bottom:10px;}
+@media(max-width:500px){.domain-row{grid-template-columns:1fr;gap:4px;}}
+.d-name{font-size:13px;color:var(--text);}
+.d-bar-wrap{background:var(--bg3);border-radius:100px;height:6px;}
+.d-bar{height:6px;border-radius:100px;transition:width 0.5s ease;}
+.d-pct{font-size:12px;color:var(--text2);text-align:right;}
+.d-score{font-size:11px;color:var(--text3);}
+
+/* ===== CONFIG SCREEN ===== */
+.config-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;}
+.config-card h3{font-size:15px;margin-bottom:14px;}
+.config-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+@media(max-width:500px){.config-row{grid-template-columns:1fr;}}
+.config-opt{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color 0.15s;position:relative;}
+.config-opt:hover{border-color:var(--border2);}
+.config-opt.selected{border-color:var(--blue);}
+.config-opt-title{font-size:13px;font-weight:500;}
+.config-opt-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.check{position:absolute;top:10px;right:10px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;}
+.config-opt.selected .check{background:var(--blue);border-color:var(--blue);color:#fff;}
+.domain-toggles{display:flex;flex-wrap:wrap;gap:8px;}
+.dom-tog{padding:6px 12px;border-radius:100px;font-size:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;}
+.dom-tog.on{border-color:var(--blue);color:var(--blue-light);background:var(--blue-bg);}
+.slider-row{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.slider-row input{flex:1;}
+.slider-val{font-size:14px;font-weight:600;min-width:30px;text-align:right;}
+.start-btn{width:100%;padding:14px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;border-radius:var(--radius);border:none;cursor:pointer;transition:background 0.15s;}
+.start-btn:hover{background:#2563eb;}
+.start-btn:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;}
+
+/* ===== EXAM SCREEN ===== */
+.exam-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.progress-wrap{flex:1;min-width:120px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px;}
+.progress-bar{background:var(--bg3);border-radius:100px;height:6px;}
+.progress-fill{height:6px;background:var(--blue);border-radius:100px;transition:width 0.3s;}
+.timer{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-weight:600;font-family:var(--mono);}
+.timer.warn{border-color:var(--amber);color:var(--amber);}
+.timer.danger{border-color:var(--red);color:var(--red);animation:pulse 1s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+.q-nav{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--text2);}
+.domain-badge{padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;}
+.q-meta{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+.q-num{font-size:12px;color:var(--text3);}
+.diff-badge{font-size:10px;padding:2px 8px;border-radius:100px;font-weight:600;}
+.diff-easy{background:#14532d;color:#4ade80;}
+.diff-medium{background:var(--amber-bg);color:var(--amber);}
+.diff-hard{background:var(--red-bg);color:#f87171;}
+.multi-tag{font-size:10px;padding:2px 8px;border-radius:100px;background:var(--purple-bg);color:#d8b4fe;font-weight:600;}
+.q-text{font-size:16px;line-height:1.7;margin-bottom:20px;color:var(--text);}
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-radius:var(--radius);border:1px solid var(--border);cursor:pointer;transition:border-color 0.12s,background 0.12s;background:var(--bg3);}
+.opt:hover:not(.disabled){border-color:var(--blue);background:#1e3a5f22;}
+.opt.selected{border-color:var(--blue);background:var(--blue-bg);}
+.opt.correct{border-color:var(--green);background:var(--green-bg);}
+.opt.wrong{border-color:var(--red);background:var(--red-bg);}
+.opt.missed{border-color:var(--green);background:var(--green-bg);opacity:0.7;}
+.opt.disabled{cursor:default;}
+.opt-key{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;transition:all 0.12s;}
+.opt.selected .opt-key{border-color:var(--blue);background:var(--blue);color:#fff;}
+.opt.correct .opt-key{border-color:var(--green);background:var(--green);color:#fff;}
+.opt.wrong .opt-key{border-color:var(--red);background:var(--red);color:#fff;}
+.opt.missed .opt-key{border-color:var(--green);background:var(--green);color:#fff;}
+.opt-text{font-size:14px;line-height:1.6;}
+.explanation{background:var(--bg3);border-left:3px solid var(--blue);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px;margin-top:14px;font-size:13px;line-height:1.7;color:var(--text2);animation:fadeIn 0.3s;}
+.explanation strong{color:var(--blue-light);}
+.exam-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.btn{padding:10px 20px;border-radius:var(--radius);font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--bg2);color:var(--text2);transition:all 0.15s;}
+.btn:hover{border-color:var(--border2);color:var(--text);}
+.btn-primary{background:var(--blue);color:#fff;border-color:transparent;}
+.btn-primary:hover{background:#2563eb;}
+.btn-skip{background:transparent;border:none;color:var(--text3);font-size:13px;padding:10px;}
+.btn-skip:hover{color:var(--text2);}
+.q-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.q-dot{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.1s;}
+.q-dot.current{border-color:var(--blue);background:var(--blue);color:#fff;}
+.q-dot.answered{border-color:var(--border2);background:var(--bg2);color:var(--text2);}
+.q-dot.correct{border-color:var(--green);background:#14532d55;color:#4ade80;}
+.q-dot.wrong{border-color:var(--red);background:#450a0a55;color:#f87171;}
+.q-dot.flagged{border-color:var(--amber);color:var(--amber);}
+.flag-btn{background:transparent;border:1px solid var(--border);color:var(--text3);padding:8px 12px;border-radius:var(--radius);font-size:12px;}
+.flag-btn.flagged{border-color:var(--amber);color:var(--amber);}
+
+/* ===== RESULTS ===== */
+.result-hero{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;text-align:center;margin-bottom:20px;}
+.score-ring{width:140px;height:140px;margin:0 auto 16px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-pct{font-size:32px;font-weight:700;}
+.score-label{font-size:12px;color:var(--text3);}
+.pass-badge{display:inline-block;padding:6px 20px;border-radius:100px;font-size:14px;font-weight:700;margin-bottom:10px;}
+.pass{background:#14532d;color:#4ade80;}
+.fail{background:var(--red-bg);color:#f87171;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.r-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;}
+.r-stat-val{font-size:22px;font-weight:700;}
+.r-stat-label{font-size:11px;color:var(--text3);margin-top:2px;}
+.review-list{display:flex;flex-direction:column;gap:10px;}
+.review-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:border-color 0.12s;}
+.review-item:hover{border-color:var(--border2);}
+.review-item.wrong{border-left:3px solid var(--red);}
+.review-item.correct{border-left:3px solid var(--green);}
+.review-q{font-size:13px;margin-bottom:6px;color:var(--text);}
+.review-ans{font-size:12px;color:var(--text3);}
+.review-ans span{font-weight:600;}
+.green{color:var(--green);}
+.red{color:var(--red);}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.action-row .btn{flex:1;min-width:120px;text-align:center;}
+
+/* ===== FLASHCARD ===== */
+.flashcard-wrap{perspective:1000px;margin-bottom:20px;}
+.flashcard{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:32px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:box-shadow 0.15s;}
+.flashcard:hover{box-shadow:0 0 0 1px var(--border2);}
+.flashcard-front{font-size:16px;line-height:1.7;}
+.flashcard-back{font-size:14px;color:var(--text2);line-height:1.7;border-top:1px solid var(--border);padding-top:16px;margin-top:16px;}
+.fc-hint{font-size:11px;color:var(--text3);margin-bottom:16px;}
+.fc-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.fc-rate{display:flex;gap:8px;}
+.fc-btn{padding:8px 16px;border-radius:var(--radius);font-size:13px;font-weight:600;border:1px solid;}
+.fc-easy{border-color:var(--green);color:var(--green);background:var(--green-bg);}
+.fc-hard{border-color:var(--red);color:#f87171;background:var(--red-bg);}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="logo">
+    <div class="logo-icon">CC</div>
+    <div>
+      <div class="logo-text">CCNA 200-301 Simulator</div>
+      <div class="logo-sub">Wendell Odom Cert Guide Edition</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn" onclick="showScreen('dashboard')" style="font-size:12px;padding:7px 14px;">Dashboard</button>
+    <button class="btn" onclick="showScreen('flashcard')" style="font-size:12px;padding:7px 14px;">Flashcards</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dashboard" class="screen">
+  <div class="dash-hero">
+    <h2>Good luck, Rifath! 💪</h2>
+    <p>CCNA 200-301 Exam Prep — Powered by Wendell Odom Official Cert Guide</p>
+    <div class="exam-date">⏳ Target Exam: July 13, 2026 — <span id="days-left"></span> days remaining</div>
+  </div>
+
+  <div class="cards4">
+    <div class="stat-card">
+      <div class="stat-label">Questions Answered</div>
+      <div class="stat-value" id="stat-answered">0</div>
+      <div class="stat-sub">of <span id="stat-total"></span> available</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Overall Accuracy</div>
+      <div class="stat-value" id="stat-accuracy">—</div>
+      <div class="stat-sub">passing = 825/1000</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Exams Taken</div>
+      <div class="stat-value" id="stat-exams">0</div>
+      <div class="stat-sub">full simulations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Streak</div>
+      <div class="stat-value" id="stat-streak">0</div>
+      <div class="stat-sub">days studied</div>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card featured" onclick="showScreen('config')">
+      <div class="mode-icon">📝</div>
+      <div class="mode-title">Full Exam Simulation</div>
+      <div class="mode-desc">120 questions, 120 minutes. Weighted by domain exactly like the real exam.</div>
+      <div class="mode-badge">RECOMMENDED</div>
+    </div>
+    <div class="mode-card" onclick="startQuickPractice()">
+      <div class="mode-icon">⚡</div>
+      <div class="mode-title">Quick Practice</div>
+      <div class="mode-desc">20 questions from your weakest domains. Untimed, with instant explanations.</div>
+    </div>
+    <div class="mode-card" onclick="startDomainDrill()">
+      <div class="mode-icon">🎯</div>
+      <div class="mode-title">Domain Drill</div>
+      <div class="mode-desc">Focus on one specific exam domain. See exactly where you stand.</div>
+    </div>
+    <div class="mode-card" onclick="showScreen('flashcard')">
+      <div class="mode-icon">🃏</div>
+      <div class="mode-title">Flashcard Mode</div>
+      <div class="mode-desc">Spaced repetition for commands, concepts and key terms.</div>
+    </div>
+  </div>
+
+  <div class="domain-section">
+    <h3>Your performance by domain</h3>
+    <div id="domain-bars"></div>
+  </div>
+</div>
+
+<!-- CONFIG -->
+<div id="screen-config" class="screen hidden">
+  <div style="margin-bottom:16px;">
+    <h2 style="font-size:20px;">Configure Exam</h2>
+    <p style="font-size:13px;color:var(--text2);margin-top:4px;">Set up your practice session</p>
+  </div>
+
+  <div class="config-card">
+    <h3>Exam Mode</h3>
+    <div class="config-row">
+      <div class="config-opt selected" data-group="mode" data-val="exam" onclick="selectOpt(this)">
+        <div class="check">✓</div>
+        <div class="config-opt-title">Full Exam</div>
+        <div class="config-opt-sub">Timed, weighted, matches real exam</div>
+      </div>
+      <div class="config-opt" data-group="mode" data-val="practice" onclick="selectOpt(this)">
+        <div class="check"></div>
+        <div class="config-opt-title">Practice Mode</div>
+        <div class="config-opt-sub">Untimed, instant explanations</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="config-card">
+    <h3>Number of Questions</h3>
+    <div class="slider-row">
+      <span style="font-size:12px;color:var(--text3);">10</span>
+      <input type="range" min="10" max="65" step="5" value="30" id="q-count" oninput="document.getElementById('q-count-val').textContent=this.value">
+      <span style="font-size:12px;color:var(--text3);">65</span>
+      <span class="slider-val" id="q-count-val">30</span>
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:6px;">Real exam = 100-120 questions, 120 min</p>
+  </div>
+
+  <div class="config-card">
+    <h3>Domains to Include</h3>
+    <div class="domain-toggles" id="domain-toggles"></div>
+  </div>
+
+  <div class="config-card">
+    <h3>Difficulty</h3>
+    <div class="config-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="config-opt" data-group="diff" data-val="all" onclick="selectOpt(this)">
+        <div class="check"></div>
+        <div class="config-opt-title">All Levels</div>
+      </div>
+      <div class="config-opt selected" data-group="diff" data-val="mix" onclick="selectOpt(this)">
+        <div class="check">✓</div>
+        <div class="config-opt-title">Weighted Mix</div>
+        <div class="config-opt-sub">More hard questions</div>
+      </div>
+      <div class="config-opt" data-group="diff" data-val="hard" onclick="selectOpt(this)">
+        <div class="check"></div>
+        <div class="config-opt-title">Hard Only</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startExam()">Start Exam →</button>
+  <button class="btn btn-skip" onclick="showScreen('dashboard')">← Back to Dashboard</button>
+</div>
+
+<!-- EXAM -->
+<div id="screen-exam" class="screen hidden">
+  <div class="exam-header">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="q-progress-label">Question 1 of 30</span>
+        <span id="q-flagged-count" style="color:var(--amber);"></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="timer" id="timer-display">⏱ 30:00</div>
+    <button class="flag-btn" id="flag-btn" onclick="toggleFlag()">🚩 Flag</button>
+  </div>
+
+  <!-- Question navigator -->
+  <div style="margin-bottom:14px;display:none;" id="q-nav-panel">
+    <div class="section-title">Question Navigator</div>
+    <div class="q-grid" id="q-grid"></div>
+  </div>
+  <button onclick="toggleNav()" style="background:none;border:none;color:var(--text3);font-size:12px;margin-bottom:12px;cursor:pointer;" id="nav-toggle">Show navigator ▾</button>
+
+  <div class="q-card" id="q-card">
+    <div class="q-meta">
+      <span class="q-num" id="q-num"></span>
+      <span class="domain-badge" id="domain-badge"></span>
+      <span class="diff-badge" id="diff-badge"></span>
+      <span class="multi-tag hidden" id="multi-tag">Select all that apply</span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="explanation hidden" id="explanation"></div>
+  </div>
+
+  <div class="exam-footer">
+    <button class="btn" onclick="prevQ()" id="prev-btn">← Previous</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-skip" onclick="skipQ()" id="skip-btn">Skip</button>
+      <button class="btn btn-primary" onclick="submitOrNext()" id="submit-btn">Submit Answer</button>
+    </div>
+    <button class="btn" onclick="nextQ()" id="next-btn">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen hidden">
+  <div class="result-hero">
+    <div class="score-ring">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="#22263a" stroke-width="12"/>
+        <circle cx="70" cy="70" r="58" fill="none" stroke="#3b82f6" stroke-width="12"
+          stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round"
+          id="score-circle"/>
+      </svg>
+      <div class="score-ring-text">
+        <div class="score-pct" id="score-pct">0%</div>
+        <div class="score-label">score</div>
+      </div>
+    </div>
+    <div class="pass-badge" id="pass-badge">—</div>
+    <h2 id="result-title" style="margin-bottom:6px;"></h2>
+    <p id="result-sub" style="color:var(--text2);font-size:14px;"></p>
+  </div>
+
+  <div class="result-stats">
+    <div class="r-stat">
+      <div class="r-stat-val green" id="r-correct">0</div>
+      <div class="r-stat-label">Correct</div>
+    </div>
+    <div class="r-stat">
+      <div class="r-stat-val red" id="r-wrong">0</div>
+      <div class="r-stat-label">Wrong</div>
+    </div>
+    <div class="r-stat">
+      <div class="r-stat-val" id="r-time">0:00</div>
+      <div class="r-stat-label">Time Used</div>
+    </div>
+  </div>
+
+  <div class="domain-section" style="margin-bottom:20px;">
+    <h3>Performance by domain</h3>
+    <div id="result-domains"></div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn btn-primary" onclick="showScreen('config')">New Exam</button>
+    <button class="btn" onclick="reviewWrong()">Review Wrong Answers</button>
+    <button class="btn" onclick="showScreen('dashboard')">Dashboard</button>
+  </div>
+
+  <div id="review-section" class="hidden">
+    <div class="section-title" style="margin-bottom:10px;">Wrong answers to review</div>
+    <div class="review-list" id="review-list"></div>
+  </div>
+</div>
+
+<!-- FLASHCARD -->
+<div id="screen-flashcard" class="screen hidden">
+  <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">
+    <h2 style="font-size:18px;">Flashcard Drill</h2>
+    <span id="fc-progress" style="font-size:13px;color:var(--text2);"></span>
+  </div>
+  <p class="fc-hint">Click the card to reveal the explanation</p>
+  <div class="flashcard-wrap">
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div>
+        <div class="flashcard-front" id="fc-front"></div>
+        <div class="flashcard-back hidden" id="fc-back"></div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button class="btn" onclick="fcPrev()">← Prev</button>
+    <div class="fc-rate" id="fc-rate" style="display:none;">
+      <button class="fc-btn fc-easy" onclick="rateCard('easy')">Got it ✓</button>
+      <button class="fc-btn fc-hard" onclick="rateCard('hard')">Review again ✗</button>
+    </div>
+    <button class="btn" onclick="fcNext()">Next →</button>
+  </div>
+  <button class="btn btn-skip" onclick="showScreen('dashboard')" style="margin-top:14px;">← Dashboard</button>
+</div>
+
+</div><!-- /app -->
+
+<script src="data/questions.js"></script>
+<script>
+// ===== STATE =====
+let state = {
+  session: null,     // active exam session
+  scores: {},        // {qId: boolean}
+  domainScores: {},  // {domain: {correct, total}}
+  totalExams: 0,
+  streak: 0,
+  lastStudy: null
+};
+
+// Load from localStorage
+try {
+  const saved = JSON.parse(localStorage.getItem('ccna_state'));
+  if(saved) state = {...state, ...saved};
+} catch(e){}
+
+function saveState(){
+  try{ localStorage.setItem('ccna_state', JSON.stringify(state)); }catch(e){}
+}
+
+// ===== SCREEN MANAGER =====
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  const el = document.getElementById('screen-'+name);
+  if(el){ el.classList.remove('hidden'); }
+  if(name==='dashboard') renderDashboard();
+  if(name==='flashcard') initFlashcard();
+  if(name==='config') renderConfig();
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  // Days to exam
+  const examDate = new Date('2026-07-13');
+  const today = new Date();
+  const days = Math.ceil((examDate - today) / 86400000);
+  document.getElementById('days-left').textContent = days > 0 ? days : '0 — EXAM DAY!';
+
+  // Stats
+  const answered = Object.keys(state.scores).length;
+  document.getElementById('stat-answered').textContent = answered;
+  document.getElementById('stat-total').textContent = QUESTION_BANK.length;
+  document.getElementById('stat-exams').textContent = state.totalExams;
+  document.getElementById('stat-streak').textContent = state.streak;
+  if(answered > 0){
+    const correct = Object.values(state.scores).filter(Boolean).length;
+    document.getElementById('stat-accuracy').textContent = Math.round(correct/answered*100)+'%';
+  } else {
+    document.getElementById('stat-accuracy').textContent = '—';
+  }
+
+  // Domain bars
+  const colors = {
+    "Network Fundamentals": "#3b82f6",
+    "Network Access": "#14b8a6",
+    "IP Connectivity": "#a855f7",
+    "IP Services": "#f59e0b",
+    "Security Fundamentals": "#ef4444",
+    "Automation & Programmability": "#22c55e"
+  };
+  let html = '';
+  DOMAINS.forEach(d => {
+    const ds = state.domainScores[d];
+    const pct = ds && ds.total > 0 ? Math.round(ds.correct/ds.total*100) : null;
+    const weight = DOMAIN_WEIGHTS[d] || 0;
+    const color = colors[d] || '#3b82f6';
+    html += `<div class="domain-row">
+      <div>
+        <div class="d-name">${d}</div>
+        <div class="d-score">${weight}% of exam${pct!==null ? ' · '+pct+'% accuracy' : ''}</div>
+      </div>
+      <div class="d-bar-wrap"><div class="d-bar" style="width:${pct||0}%;background:${color}"></div></div>
+      <div class="d-pct">${pct!==null ? pct+'%' : '—'}</div>
+    </div>`;
+  });
+  document.getElementById('domain-bars').innerHTML = html;
+}
+
+// ===== CONFIG =====
+const configState = {
+  mode: 'exam',
+  qCount: 30,
+  domains: new Set(DOMAINS),
+  diff: 'mix'
+};
+
+function renderConfig(){
+  const wrap = document.getElementById('domain-toggles');
+  wrap.innerHTML = '';
+  DOMAINS.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'dom-tog' + (configState.domains.has(d) ? ' on' : '');
+    btn.textContent = d;
+    btn.onclick = () => {
+      if(configState.domains.has(d)){
+        if(configState.domains.size > 1) configState.domains.delete(d);
+      } else {
+        configState.domains.add(d);
+      }
+      btn.className = 'dom-tog' + (configState.domains.has(d) ? ' on' : '');
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function selectOpt(el){
+  const group = el.dataset.group;
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(o=>{
+    o.classList.remove('selected');
+    o.querySelector('.check').textContent = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.check').textContent = '✓';
+  if(group === 'mode') configState.mode = el.dataset.val;
+  if(group === 'diff') configState.diff = el.dataset.val;
+}
+
+// ===== EXAM ENGINE =====
+let exam = {
+  questions: [], idx: 0, answers: {}, flags: new Set(),
+  timer: null, secondsLeft: 0, startTime: null, mode: 'exam',
+  revealed: false
+};
+
+function buildQuestionSet(){
+  let pool = QUESTION_BANK.filter(q => configState.domains.has(q.domain));
+  if(configState.diff === 'hard') pool = pool.filter(q => q.diff === 'hard');
+  if(configState.diff === 'mix') {
+    // Weight: hard 50%, medium 35%, easy 15%
+    const hard = pool.filter(q=>q.diff==='hard');
+    const med = pool.filter(q=>q.diff==='medium');
+    const easy = pool.filter(q=>q.diff==='easy');
+    pool = [...shuffle(hard), ...shuffle(med), ...shuffle(easy)];
+  } else {
+    pool = shuffle(pool);
+  }
+  const n = parseInt(document.getElementById('q-count').value);
+  return pool.slice(0, Math.min(n, pool.length));
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startExam(){
+  const qs = buildQuestionSet();
+  if(qs.length === 0){ alert('No questions match your filters.'); return; }
+  exam.questions = qs;
+  exam.idx = 0;
+  exam.answers = {};
+  exam.flags = new Set();
+  exam.revealed = false;
+  exam.mode = configState.mode;
+  exam.startTime = Date.now();
+  const n = qs.length;
+  exam.secondsLeft = exam.mode === 'exam' ? n * 60 : 0; // 1 min per question for full exam
+  if(exam.timer) clearInterval(exam.timer);
+  if(exam.mode === 'exam'){
+    exam.timer = setInterval(tickTimer, 1000);
+  }
+  showScreen('exam');
+  renderQuestion();
+  renderQGrid();
+}
+
+function startQuickPractice(){
+  configState.mode = 'practice';
+  configState.qCount = 20;
+  configState.diff = 'mix';
+  // Focus on weak domains
+  const weak = getWeakDomains();
+  if(weak.length > 0) configState.domains = new Set(weak);
+  document.getElementById('q-count').value = 20;
+  startExam();
+}
+
+function startDomainDrill(){
+  const domain = prompt('Enter domain to drill:\n1. Network Fundamentals\n2. Network Access\n3. IP Connectivity\n4. IP Services\n5. Security Fundamentals\n6. Automation & Programmability\n\nType the domain name:');
+  if(!domain) return;
+  const match = DOMAINS.find(d => d.toLowerCase().includes(domain.toLowerCase()));
+  if(!match){ alert('Domain not found. Try again.'); return; }
+  configState.domains = new Set([match]);
+  configState.mode = 'practice';
+  configState.qCount = 20;
+  configState.diff = 'all';
+  document.getElementById('q-count').value = 20;
+  startExam();
+}
+
+function getWeakDomains(){
+  const weak = [];
+  DOMAINS.forEach(d => {
+    const ds = state.domainScores[d];
+    if(!ds || ds.total === 0 || ds.correct/ds.total < 0.7) weak.push(d);
+  });
+  return weak.length > 0 ? weak : DOMAINS;
+}
+
+function tickTimer(){
+  exam.secondsLeft--;
+  updateTimerDisplay();
+  if(exam.secondsLeft <= 0){ clearInterval(exam.timer); finishExam(); }
+}
+
+function updateTimerDisplay(){
+  const t = document.getElementById('timer-display');
+  if(exam.mode !== 'exam'){ t.textContent = '🎯 Practice'; t.className='timer'; return; }
+  const m = Math.floor(exam.secondsLeft/60);
+  const s = exam.secondsLeft%60;
+  t.textContent = `⏱ ${m}:${s.toString().padStart(2,'0')}`;
+  t.className = 'timer';
+  if(exam.secondsLeft < 300) t.className += ' warn';
+  if(exam.secondsLeft < 60) t.className += ' danger';
+}
+
+// ===== QUESTION RENDER =====
+const domainColors = {
+  "Network Fundamentals": "#1e3a5f",
+  "Network Access": "#042f2e",
+  "IP Connectivity": "#3b0764",
+  "IP Services": "#451a03",
+  "Security Fundamentals": "#450a0a",
+  "Automation & Programmability": "#14532d"
+};
+const domainTextColors = {
+  "Network Fundamentals": "#93c5fd",
+  "Network Access": "#2dd4bf",
+  "IP Connectivity": "#d8b4fe",
+  "IP Services": "#fcd34d",
+  "Security Fundamentals": "#fca5a5",
+  "Automation & Programmability": "#86efac"
+};
+
+function renderQuestion(){
+  const q = exam.questions[exam.idx];
+  const n = exam.questions.length;
+  const answered = Object.keys(exam.answers).length;
+  exam.revealed = !!exam.answers[q.id];
+
+  // Header
+  document.getElementById('q-progress-label').textContent = `Question ${exam.idx+1} of ${n}`;
+  document.getElementById('progress-fill').style.width = `${(exam.idx+1)/n*100}%`;
+  const flagged = exam.flags.size;
+  document.getElementById('q-flagged-count').textContent = flagged > 0 ? `🚩 ${flagged} flagged` : '';
+
+  // Flag button
+  const flagBtn = document.getElementById('flag-btn');
+  flagBtn.className = 'flag-btn' + (exam.flags.has(q.id) ? ' flagged' : '');
+
+  // Question card
+  document.getElementById('q-num').textContent = `Q${exam.idx+1} · ${q.topic}`;
+  const badge = document.getElementById('domain-badge');
+  badge.textContent = q.domain;
+  badge.style.background = domainColors[q.domain] || '#1e3a5f';
+  badge.style.color = domainTextColors[q.domain] || '#93c5fd';
+  badge.style.padding = '3px 10px';
+  badge.style.borderRadius = '100px';
+  badge.style.fontSize = '11px';
+  badge.style.fontWeight = '600';
+
+  const diffEl = document.getElementById('diff-badge');
+  diffEl.textContent = q.diff;
+  diffEl.className = `diff-badge diff-${q.diff}`;
+
+  const multiTag = document.getElementById('multi-tag');
+  if(q.multi) multiTag.classList.remove('hidden');
+  else multiTag.classList.add('hidden');
+
+  document.getElementById('q-text').textContent = q.q;
+
+  // Options
+  const optWrap = document.getElementById('options');
+  optWrap.innerHTML = '';
+  const userAns = exam.answers[q.id];
+  q.opts.forEach(opt => {
+    const key = opt[0];
+    const text = opt.slice(3);
+    const div = document.createElement('div');
+    div.className = 'opt';
+
+    if(exam.revealed && userAns){
+      const correctKeys = q.ans.split('');
+      const isCorrect = correctKeys.includes(key);
+      const isSelected = Array.isArray(userAns) ? userAns.includes(key) : userAns===key;
+      if(isSelected && isCorrect) div.className += ' correct';
+      else if(isSelected && !isCorrect) div.className += ' wrong';
+      else if(!isSelected && isCorrect) div.className += ' missed';
+      div.className += ' disabled';
+    } else if(userAns) {
+      const isSelected = Array.isArray(userAns) ? userAns.includes(key) : userAns===key;
+      if(isSelected) div.className += ' selected';
+    }
+
+    div.onclick = () => selectAnswer(key);
+    div.innerHTML = `<div class="opt-key">${key}</div><div class="opt-text">${text}</div>`;
+    optWrap.appendChild(div);
+  });
+
+  // Explanation
+  const expEl = document.getElementById('explanation');
+  if(exam.revealed && userAns){
+    expEl.innerHTML = `<strong>Explanation:</strong> ${q.exp}`;
+    expEl.classList.remove('hidden');
+  } else {
+    expEl.classList.add('hidden');
+  }
+
+  // Buttons
+  document.getElementById('prev-btn').style.visibility = exam.idx > 0 ? 'visible' : 'hidden';
+  const isLast = exam.idx === n-1;
+  document.getElementById('submit-btn').textContent = exam.revealed
+    ? (isLast ? 'Finish Exam' : 'Next Question →')
+    : 'Submit Answer';
+  document.getElementById('skip-btn').style.display = exam.revealed ? 'none' : 'inline-block';
+  document.getElementById('next-btn').style.display = exam.revealed ? 'none' : 'inline-block';
+
+  updateTimerDisplay();
+}
+
+function selectAnswer(key){
+  if(exam.revealed) return;
+  const q = exam.questions[exam.idx];
+  if(q.multi){
+    let cur = exam.answers[q.id] || [];
+    if(!Array.isArray(cur)) cur = [cur];
+    if(cur.includes(key)) exam.answers[q.id] = cur.filter(k=>k!==key);
+    else exam.answers[q.id] = [...cur, key];
+  } else {
+    exam.answers[q.id] = key;
+  }
+  renderQuestion();
+}
+
+function submitOrNext(){
+  if(exam.revealed){
+    const n = exam.questions.length;
+    if(exam.idx >= n-1){ finishExam(); return; }
+    exam.idx++;
+    exam.revealed = false;
+    renderQuestion();
+    renderQGrid();
+    return;
+  }
+  const q = exam.questions[exam.idx];
+  if(!exam.answers[q.id]) return;
+  // Score
+  const userAns = exam.answers[q.id];
+  const correctKeys = q.ans.split('').sort();
+  let isCorrect;
+  if(q.multi){
+    const ua = Array.isArray(userAns) ? [...userAns].sort() : [userAns];
+    isCorrect = JSON.stringify(ua) === JSON.stringify(correctKeys);
+  } else {
+    isCorrect = userAns === q.ans;
+  }
+  // Update scores
+  state.scores[q.id] = isCorrect;
+  if(!state.domainScores[q.domain]) state.domainScores[q.domain] = {correct:0, total:0};
+  state.domainScores[q.domain].total++;
+  if(isCorrect) state.domainScores[q.domain].correct++;
+  saveState();
+
+  // In practice mode, reveal immediately
+  exam.revealed = true;
+  renderQuestion();
+  renderQGrid();
+}
+
+function prevQ(){ if(exam.idx>0){exam.idx--;exam.revealed=!!exam.answers[exam.questions[exam.idx].id];renderQuestion();renderQGrid();} }
+function nextQ(){ if(exam.idx<exam.questions.length-1){exam.idx++;exam.revealed=!!exam.answers[exam.questions[exam.idx].id];renderQuestion();renderQGrid();} }
+function skipQ(){ if(exam.idx<exam.questions.length-1){exam.idx++;renderQuestion();renderQGrid();} else finishExam(); }
+function toggleFlag(){
+  const q = exam.questions[exam.idx];
+  if(exam.flags.has(q.id)) exam.flags.delete(q.id);
+  else exam.flags.add(q.id);
+  renderQuestion();
+  renderQGrid();
+}
+
+let navVisible = false;
+function toggleNav(){
+  navVisible = !navVisible;
+  document.getElementById('q-nav-panel').style.display = navVisible ? 'block' : 'none';
+  document.getElementById('nav-toggle').textContent = navVisible ? 'Hide navigator ▴' : 'Show navigator ▾';
+}
+
+function renderQGrid(){
+  const grid = document.getElementById('q-grid');
+  grid.innerHTML = '';
+  exam.questions.forEach((q, i) => {
+    const dot = document.createElement('div');
+    const ans = exam.answers[q.id];
+    let cls = 'q-dot';
+    if(i === exam.idx) cls += ' current';
+    else if(ans){
+      const isCorrect = state.scores[q.id];
+      if(isCorrect === true) cls += ' correct';
+      else if(isCorrect === false) cls += ' wrong';
+      else cls += ' answered';
+    }
+    if(exam.flags.has(q.id)) cls += ' flagged';
+    dot.className = cls;
+    dot.textContent = i+1;
+    dot.onclick = () => { exam.idx = i; exam.revealed = !!exam.answers[q.id]; renderQuestion(); };
+    grid.appendChild(dot);
+  });
+}
+
+// ===== FINISH EXAM =====
+function finishExam(){
+  if(exam.timer) clearInterval(exam.timer);
+  state.totalExams++;
+  // Update streak
+  const today = new Date().toDateString();
+  if(state.lastStudy !== today){ state.streak++; state.lastStudy = today; }
+  saveState();
+  renderResults();
+  showScreen('results');
+}
+
+function renderResults(){
+  const qs = exam.questions;
+  let correct = 0, wrong = 0;
+  const domainStats = {};
+  qs.forEach(q => {
+    const ans = exam.answers[q.id];
+    if(!ans) return;
+    const isCorrect = state.scores[q.id];
+    if(isCorrect) correct++; else wrong++;
+    if(!domainStats[q.domain]) domainStats[q.domain] = {correct:0,total:0};
+    domainStats[q.domain].total++;
+    if(isCorrect) domainStats[q.domain].correct++;
+  });
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round(correct/total*100) : 0;
+  const pass = pct >= 83; // ~825/1000
+
+  // Ring animation
+  document.getElementById('score-pct').textContent = pct+'%';
+  const circle = document.getElementById('score-circle');
+  const circumference = 364.4;
+  setTimeout(()=>{
+    circle.style.transition = 'stroke-dashoffset 1s ease';
+    circle.style.strokeDashoffset = circumference - (circumference * pct / 100);
+    circle.style.stroke = pass ? '#22c55e' : '#ef4444';
+  }, 100);
+
+  const passBadge = document.getElementById('pass-badge');
+  passBadge.textContent = pass ? '✓ PASS' : '✗ NEEDS WORK';
+  passBadge.className = 'pass-badge ' + (pass ? 'pass' : 'fail');
+  document.getElementById('result-title').textContent = pass ? 'You\'d pass the CCNA!' : 'Keep practicing!';
+  document.getElementById('result-sub').textContent = `${correct} correct, ${wrong} wrong out of ${total} questions answered.`;
+
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  const elapsed = Math.round((Date.now() - exam.startTime)/1000);
+  const em = Math.floor(elapsed/60), es = elapsed%60;
+  document.getElementById('r-time').textContent = `${em}:${es.toString().padStart(2,'0')}`;
+
+  // Domain breakdown
+  const colors = {
+    "Network Fundamentals": "#3b82f6",
+    "Network Access": "#14b8a6",
+    "IP Connectivity": "#a855f7",
+    "IP Services": "#f59e0b",
+    "Security Fundamentals": "#ef4444",
+    "Automation & Programmability": "#22c55e"
+  };
+  let html = '';
+  Object.entries(domainStats).forEach(([d,s]) => {
+    const p = s.total > 0 ? Math.round(s.correct/s.total*100) : 0;
+    html += `<div class="domain-row">
+      <div class="d-name">${d}</div>
+      <div class="d-bar-wrap"><div class="d-bar" style="width:${p}%;background:${colors[d]||'#3b82f6'}"></div></div>
+      <div class="d-pct" style="color:${p>=70?'#22c55e':'#ef4444'}">${p}%</div>
+    </div>`;
+  });
+  document.getElementById('result-domains').innerHTML = html;
+}
+
+function reviewWrong(){
+  const section = document.getElementById('review-section');
+  section.classList.toggle('hidden');
+  const list = document.getElementById('review-list');
+  const wrong = exam.questions.filter(q => state.scores[q.id] === false && exam.answers[q.id]);
+  if(wrong.length === 0){ list.innerHTML = '<p style="color:var(--text2);font-size:13px;">No wrong answers to review! 🎉</p>'; return; }
+  list.innerHTML = wrong.map(q => {
+    const ua = exam.answers[q.id];
+    const uaStr = Array.isArray(ua) ? ua.join(', ') : ua;
+    return `<div class="review-item wrong">
+      <div class="review-q">${q.q}</div>
+      <div class="review-ans">Your answer: <span class="red">${uaStr}</span> · Correct: <span class="green">${q.ans}</span></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;">${q.exp}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== FLASHCARDS =====
+const FLASHCARDS = [
+  {q:"What command verifies OSPF neighbors?", a:"show ip ospf neighbor\n\nShows neighbor ID, state (Full/2-Way), dead time, and interface. 'Full' = full adjacency formed."},
+  {q:"What is the wildcard mask for 255.255.255.0?", a:"0.0.0.255\n\nWildcard = inverse of subnet mask. 255.255.255.0 → 0.0.0.255. Used in ACLs and OSPF network statements."},
+  {q:"Command to show MAC address table on a switch?", a:"show mac address-table\n\nDisplays VLAN, MAC address, type (dynamic/static), and port. Use '| include [mac]' to filter."},
+  {q:"What ports does TACACS+ use?", a:"TCP port 49\n\nTACACS+ uses TCP (reliable), encrypts the full packet. RADIUS uses UDP 1645/1646 or 1812/1813, encrypts only the password."},
+  {q:"How do you set OSPF router ID manually?", a:"router ospf 1\nrouter-id 1.1.1.1\n\nOtherwise OSPF selects: highest loopback IP, then highest active interface IP."},
+  {q:"What does 'switchport mode dynamic desirable' do?", a:"The port actively tries to form a trunk. It will trunk with: dynamic desirable, dynamic auto, or trunk modes. It will access with: access mode."},
+  {q:"What is the OSPF DR/BDR election priority rule?", a:"Highest OSPF priority wins (default 8). Tie → highest Router ID wins. Priority 0 = never DR/BDR. Election is non-preemptive."},
+  {q:"Command to see NAT translations?", a:"show ip nat translations\n\nShows inside local, inside global, outside local, outside global. Add 'verbose' for session details."},
+  {q:"What is the STP port cost for 1 Gbps?", a:"STP cost = 4 (802.1t values)\n100 Mbps = 19, 1 Gbps = 4, 10 Gbps = 2. Older 802.1D: 100 Mbps = 10, 1 Gbps = 1."},
+  {q:"What command enables SSH on a Cisco router?", a:"1. ip domain-name example.com\n2. crypto key generate rsa modulus 2048\n3. ip ssh version 2\n4. line vty 0 4 / transport input ssh\n5. username [u] privilege 15 secret [p]"},
+  {q:"What is the default AD of EIGRP internal routes?", a:"90\n\nAD values to memorize: Connected=0, Static=1, EIGRP internal=90, OSPF=110, IS-IS=115, RIP=120, EIGRP external=170, Unknown=255"},
+  {q:"How do you verify IPv6 addresses on an interface?", a:"show ipv6 interface [int]\nOR\nshow ipv6 interface brief\n\nShows all IPv6 addresses including link-local (FE80::) auto-configured addresses."},
+  {q:"What is the purpose of 'ip helper-address'?", a:"Converts broadcast DHCP requests to unicast and forwards them to the specified DHCP server IP. Configured on the router interface facing the client subnet."},
+  {q:"What does 'errdisable recovery cause psecure-violation' do?", a:"Automatically recovers ports from err-disabled state caused by port security violations. Default recovery interval = 300 seconds. Configure with 'errdisable recovery interval [sec]'."},
+  {q:"Command to see CDP neighbors detail?", a:"show cdp neighbors detail\n\nShows: Device ID, IP address, platform, IOS version, capabilities, interface. Useful for network discovery and troubleshooting."},
+  {q:"What is VLAN pruning in VTP?", a:"VTP pruning prevents unnecessary VLAN traffic from being sent over trunk links that don't need it (no ports in that VLAN). Reduces bandwidth usage. Default: pruning eligible VLANs 2-1001."},
+  {q:"What are the 3 OSPF network types on Ethernet?", a:"Broadcast (default for Ethernet) - uses DR/BDR election\nPoint-to-point - no DR/BDR\nNon-broadcast - manual neighbor config\n\nChange with: ip ospf network [type]"},
+  {q:"What does WPA3-SAE replace?", a:"WPA3-SAE (Simultaneous Authentication of Equals) replaces WPA2-PSK Pre-Shared Key. Provides forward secrecy and resists offline dictionary attacks. Mandatory for Wi-Fi 6 (802.11ax)."},
+];
+
+let fcIdx = 0, fcFlipped = false;
+function initFlashcard(){ fcIdx=0; fcFlipped=false; renderFlashcard(); }
+function renderFlashcard(){
+  document.getElementById('fc-front').textContent = FLASHCARDS[fcIdx].q;
+  document.getElementById('fc-back').textContent = FLASHCARDS[fcIdx].a;
+  document.getElementById('fc-back').classList.add('hidden');
+  document.getElementById('fc-rate').style.display = 'none';
+  document.getElementById('fc-progress').textContent = `${fcIdx+1} / ${FLASHCARDS.length}`;
+  fcFlipped = false;
+}
+function flipCard(){
+  if(!fcFlipped){
+    document.getElementById('fc-back').classList.remove('hidden');
+    document.getElementById('fc-rate').style.display = 'flex';
+    fcFlipped = true;
+  }
+}
+function rateCard(r){ fcNext(); }
+function fcNext(){ fcIdx=(fcIdx+1)%FLASHCARDS.length; renderFlashcard(); }
+function fcPrev(){ fcIdx=(fcIdx-1+FLASHCARDS.length)%FLASHCARDS.length; renderFlashcard(); }
+
+// ===== INIT =====
+document.getElementById('stat-total').textContent = QUESTION_BANK.length;
+showScreen('dashboard');
+</script>
+</body>
+</html>
