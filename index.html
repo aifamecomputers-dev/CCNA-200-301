@@ -699,7 +699,7 @@ function renderQuestion(){
   const q = exam.questions[exam.idx];
   const n = exam.questions.length;
   const answered = Object.keys(exam.answers).length;
-  exam.revealed = !!exam.answers[q.id];
+  exam.revealed = state.scores[q.id] !== undefined;
 
   // Header
   document.getElementById('q-progress-label').textContent = `Question ${exam.idx+1} of ${n}`;
@@ -825,13 +825,25 @@ function submitOrNext(){
   saveState();
 
   // In practice mode, reveal immediately
-  exam.revealed = true;
+  // Only reveal immediately if NOT in exam mode
+  if (exam.mode !== 'exam') {
+    exam.revealed = true;
+  } else {
+    // In full exam mode, just move to the next question automatically
+    exam.idx++;
+    if (exam.idx >= exam.questions.length) {
+        finishExam();
+        return;
+    }
+  }
+  renderQuestion();
+  renderQGrid();
   renderQuestion();
   renderQGrid();
 }
 
-function prevQ(){ if(exam.idx>0){exam.idx--;exam.revealed=!!exam.answers[exam.questions[exam.idx].id];renderQuestion();renderQGrid();} }
-function nextQ(){ if(exam.idx<exam.questions.length-1){exam.idx++;exam.revealed=!!exam.answers[exam.questions[exam.idx].id];renderQuestion();renderQGrid();} }
+function prevQ(){ if(exam.idx>0){exam.idx--;exam.revealed=(state.scores[exam.questions[exam.idx].id] !== undefined);renderQuestion();renderQGrid();} }
+function nextQ(){ if(exam.idx<exam.questions.length-1){exam.idx++;exam.revealed=(state.scores[exam.questions[exam.idx].id] !== undefined);renderQuestion();renderQGrid();} }
 function skipQ(){ if(exam.idx<exam.questions.length-1){exam.idx++;renderQuestion();renderQGrid();} else finishExam(); }
 function toggleFlag(){
   const q = exam.questions[exam.idx];
@@ -865,7 +877,7 @@ function renderQGrid(){
     if(exam.flags.has(q.id)) cls += ' flagged';
     dot.className = cls;
     dot.textContent = i+1;
-    dot.onclick = () => { exam.idx = i; exam.revealed = !!exam.answers[q.id]; renderQuestion(); };
+    dot.onclick = () => { exam.idx = i; exam.revealed = (state.scores[q.id] !== undefined); renderQuestion(); };
     grid.appendChild(dot);
   });
 }
